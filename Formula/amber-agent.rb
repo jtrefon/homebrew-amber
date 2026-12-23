@@ -1,7 +1,7 @@
 class AmberAgent < Formula
   desc "C++ AI agent harness: headless CLI, ncurses TUI, benchmark harness"
   homepage "https://github.com/jtrefon/amber"
-  version "0.8.9"
+  version "0.9.0"
   url "https://github.com/jtrefon/amber/releases/download/v#{version}/amber-#{version}-darwin-arm64.tar.gz"
   license "Apache-2.0"
 
@@ -9,7 +9,7 @@ class AmberAgent < Formula
   # .github/workflows/bump.yml). Apple Silicon only: amber no longer ships
   # Intel macOS tarballs, so no on_intel block exists.
   on_arm do
-    sha256 "801f595561f70831652c845e3ac8c1924259088ce9644cab158d1e40ac8343e0"
+    sha256 "7d0b02d8b92180643618a72806dd9c068d1226a2006a7939934989eb62e92ca2"
   end
 
   # The release tarball is a staged install tree (usr/local/{bin,lib,include,
