@@ -12,22 +12,27 @@ class AmberAgent < Formula
     sha256 "7d0b02d8b92180643618a72806dd9c068d1226a2006a7939934989eb62e92ca2"
   end
 
-  # The release tarball is a staged install tree (usr/local/{bin,lib,include,
-  # share}). Homebrew hoists the single top-level directory, so the staged
-  # contents land under local/... here. amber resolves its data files relative
-  # to argv0, so the layout works from any Homebrew prefix.
+  depends_on "ncurses"
+
   def install
-    %w[amber amber-cli amber-bench].each do |binary|
-      bin.install "local/bin/#{binary}"
+    # Homebrew normally removes the single usr directory during extraction.
+    root = Pathname("usr/local").directory? ? Pathname("usr/local") : Pathname("local")
+    bin.install (root/"bin").children
+    lib.install (root/"lib").children
+    include.install root/"include/amber-agent"
+    libexec.install root/"libexec/amber"
+    share.install root/"share/amber", root/"share/amber-bench"
+    (share/"doc/amber-agent").install (root/"share/doc/amber-agent").children
+    man1.install (root/"share/man/man1").children
+    Dir[lib/"pkgconfig/*.pc"].each do |pc|
+      inreplace pc, "/usr/local", prefix.to_s
     end
-    lib.install Dir["local/lib/*.a"]
-    include.install "local/include/agent" => "agent"
-    share.install "local/share/amber" => "amber"
   end
 
   test do
-    version_out = shell_output("#{bin}/amber-cli --version")
-    assert_match(/v?#{version}/, version_out)
+    assert_match version.to_s, shell_output("#{bin}/amber-cli --version")
+    assert_path_exists include/"amber-agent/agent/agent.h"
+    assert_path_exists share/"doc/amber-agent/THIRD_PARTY_LICENSES"
   end
 
   livecheck do
